@@ -1,0 +1,119 @@
+[tool.poetry]
+name = "doc-extract-api"
+version = "0.1.0"
+description = "Orchestrated document data extraction API with local VLMs on Apple Silicon (FastAPI)."
+authors = ["Luis Ricardo Santos <luis.ricardo@tech4h.com.br>"]
+readme = "README.md"
+license = "Proprietary"
+keywords = ["document-extraction", "vlm", "fastapi", "ocr", "apple-silicon"]
+packages = [
+    { include = "docextract", from = "src" },
+    { include = "scripts" },
+]
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.13"
+# --- Framework web / servidor ---
+fastapi = ">=0.115,<1.0"
+uvicorn = { version = ">=0.30,<1.0", extras = ["standard"] }
+python-multipart = ">=0.0.9"
+# --- Config & validation ---
+pydantic = ">=2.8,<3.0"
+pydantic-settings = ">=2.4,<3.0"
+# --- HuggingFace Hub: only to download the text mapper GGUF ---
+huggingface-hub = ">=0.27,<1.0"
+# --- Documents & images ---
+pymupdf = ">=1.24,<2.0"
+pillow = ">=10.3,<12.0"
+numpy = ">=1.26,<3.0"
+opencv-python-headless = ">=4.9,<5.0"
+jsonschema = ">=4.21,<5.0"
+# --- In-process text mapper (llama.cpp) (opt-in via the `local` extra) ---
+# The native engines (PaddleOCR-VL / Qwen2.5-VL) run in an isolated venv — `poetry run setup-ocr`.
+llama-cpp-python = { version = ">=0.3.0,<0.4.0", optional = true }
+# --- Layout detection / stage 1 (PP-DocLayoutV3 native, PaddleX, CPU; opt-in `layout`) ---
+# The PaddleOCR-VL engine only recognizes text and ignores prompts; this is the region detector
+# that feeds the router (figure/chart/table → larger VLM). Runs in-process in the project venv.
+paddleocr = { version = ">=3.4,<4.0", optional = true }
+paddlepaddle = { version = ">=3.0,<4.0", optional = true }
+
+[tool.poetry.extras]
+local = ["llama-cpp-python"]
+layout = ["paddleocr", "paddlepaddle"]
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.2,<9.0"
+pytest-asyncio = ">=0.23,<1.0"
+pytest-cov = ">=5.0,<7.0"
+ruff = ">=0.6,<1.0"
+mypy = ">=1.11,<2.0"
+pre-commit = ">=3.7,<5.0"
+
+[tool.poetry.scripts]
+help = "scripts.tasks:help_main"
+install = "scripts.tasks:install"
+run = "scripts.tasks:run_api"
+dev = "scripts.tasks:dev"
+test = "scripts.tasks:test"
+lint = "scripts.tasks:lint"
+format = "scripts.tasks:format_code"
+type = "scripts.tasks:type_check"
+check = "scripts.tasks:check"
+clean = "scripts.tasks:clean"
+install-local = "scripts.tasks:install_local"
+install-layout = "scripts.tasks:install_layout"
+setup-ocr = "scripts.tasks:setup_ocr"
+serve-ocr = "scripts.tasks:serve_ocr"
+serve-vlm = "scripts.tasks:serve_vlm"
+
+[build-system]
+requires = ["poetry-core>=1.9.0"]
+build-backend = "poetry.core.masonry.api"
+
+# ----------------------------------------------------------------------
+# Ferramentas
+# ----------------------------------------------------------------------
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "ASYNC", "RUF"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+"scripts/**" = ["T201"]
+
+[tool.ruff.format]
+quote-style = "double"
+docstring-code-format = true
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src", "scripts"]
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
+disallow_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+show_error_codes = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["docextract"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

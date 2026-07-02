@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Environments
+.venv/
+venv/
+env/
+.env
+.env.local
+.python-version
+
+# Isolated venv for the native engines (mlx-vlm on Metal) — recreated by `poetry run setup-ocr`
+.mlx-ocr-venv/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Application result cache
+.cache/
+
+# Poetry
+poetry.lock.bak
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
